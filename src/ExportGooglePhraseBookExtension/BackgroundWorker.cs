@@ -110,13 +110,13 @@ public partial class BackgroundWorker(IJSRuntime jsRuntime) : BackgroundWorkerBa
         }
 
         await LogInfoAsync($"Performing continue flow action; url: {url}");
-        if (tabState.State < State.PhraseBook && url.StartsWith(GoogleTranslateUrl))
+        if (tabState.State < State.PhraseBook && url.StartsWith(GoogleTranslateUrl, StringComparison.Ordinal))
         {
             var newTab = await ClickButtonAndGetNewTabAsync(tabState.Tab, ExportButtonSelector);
             return new(State.PhraseBook, newTab);
         }
 
-        if (tabState.State < State.ExportConfirmation && url.Equals(ExportConfirmationUrl))
+        if (tabState.State < State.ExportConfirmation && url.Equals(ExportConfirmationUrl, StringComparison.Ordinal))
         {
             await ClickButtonBySelectorAsync(tabState.Tab, ConfirmationButtonSelector);
             return tabState with { State = State.ExportConfirmation };
@@ -149,7 +149,7 @@ public partial class BackgroundWorker(IJSRuntime jsRuntime) : BackgroundWorkerBa
     private async Task NavigateToUrlAsync(int tabId, Uri url)
     {
         await LogInfoAsync($"Navigate to URL {url}");
-        var updateProperties = new UpdateProperties { Url = url.ToString() };
+        using var updateProperties = new UpdateProperties { Url = url.ToString() };
         await WebExtensions.Tabs.Update(tabId, updateProperties);
     }
 

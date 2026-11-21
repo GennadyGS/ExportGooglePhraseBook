@@ -63,7 +63,7 @@ internal static class Program
     {
         try
         {
-            var service = await AuthenticateUserAsync();
+            using var service = await AuthenticateUserAsync();
             var result = await ShareFileAsync(service, fileId, userEmail);
             Console.WriteLine(
                 $"Successfully shared file (ID: {fileId}) with user {userEmail}. " +
@@ -81,7 +81,7 @@ internal static class Program
     {
         try
         {
-            var service = await AuthenticateUserAsync();
+            using var service = await AuthenticateUserAsync();
             await DeleteFileAsync(service, fileId);
             Console.WriteLine($"Successfully deleted file (ID: {fileId}).");
         }

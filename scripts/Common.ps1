@@ -1,3 +1,8 @@
+[System.Diagnostics.CodeAnalysis.SuppressMessageAttribute(
+    'PSUseDeclaredVarsMoreThanAssignments', 'googleDriveFileControlAppPath',
+    Justification = 'Used by scripts that dot-source this file.')]
+param()
+
 $appPathRoot = Join-Path $PSScriptRoot '..\src'
 $googleDriveFileControlAppPath = Join-Path $appPathRoot 'GoogleDriveFileControl'
 

@@ -23,17 +23,18 @@ public static class PhrasebookExporter
 
     private static IReadOnlyCollection<PhraseTranslation> LoadPhraseTranslations(string spreadsheetId)
     {
-        var service = CreateSheetsService();
+        using var service = CreateSheetsService();
         var request = service.Spreadsheets.Values.Get(spreadsheetId, PhrasebookRange);
         var response = request.Execute();
         var languageMap = GetLanguageMap();
         var (phraseTranslations, errors) = response.Values
             .Select(values => ParsePhraseTranslation(values, languageMap))
             .Split();
-        var logger = CreateLogger();
+        using var loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
+        var logger = loggerFactory.CreateLogger(typeof(PhrasebookExporter).Namespace!);
         foreach (var errorMessage in errors)
         {
-            logger.LogWarning(errorMessage);
+            logger.LogWarning("{ErrorMessage}", errorMessage);
         }
 
         return phraseTranslations;
@@ -80,11 +81,6 @@ public static class PhrasebookExporter
                 },
             });
     }
-
-    private static ILogger CreateLogger() =>
-        LoggerFactory
-            .Create(builder => builder.AddConsole())
-            .CreateLogger(typeof(PhrasebookExporter).Namespace!);
 
     private static void SavePhraseTranslationsToFile(
         IReadOnlyCollection<PhraseTranslation> phraseTranslations, string outputFilePath)

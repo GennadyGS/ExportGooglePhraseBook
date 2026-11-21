@@ -5,7 +5,7 @@
 - [ExportGooglePhraseBook.slnx](ExportGooglePhraseBook.slnx): solution entry point.
 - [src](src): .NET libraries, command-line applications, and browser extension.
 - [scripts](scripts): export, spreadsheet deletion, and custom URL protocol scripts.
-- [eng/analyzers](eng/analyzers): shared analyzer rules and MSBuild targets.
+- [.editorconfig](.editorconfig): analyzer severities for source and tests.
 - [Directory.Build.props](Directory.Build.props) and [Directory.Packages.props](Directory.Packages.props): repository-wide build settings and centrally managed package versions.
 
 Install .NET SDK 10.0.404 or a newer .NET 10 SDK. [global.json](global.json) keeps builds on .NET 10 even when .NET 11 is installed. Build from the repository root:
@@ -16,7 +16,22 @@ dotnet build .\ExportGooglePhraseBook.slnx --configuration Release
 
 The browser extension output is generated under `src\ExportGooglePhraseBookExtension\bin\Release\<target-framework>\browserextension`. Build output, local configuration, and credentials are ignored by Git.
 
-### Browser extension troubleshooting
+## Code analysis
+
+This repository owns its analyzer policy and can be built independently of its consumers. [.editorconfig](.editorconfig) aligns with the synchronization application's Sonar and .NET rule severities. Builds use the SDK's .NET 10 recommended analysis baseline, Sonar C# analyzers, and threading analyzers; the separate .NET analyzer package, Menees suite, and legacy ruleset/settings files have been removed.
+
+Sonar line-length (`S103`) and method-length (`S138`) warnings remain build blockers because warnings are treated as errors. Magic numbers (`S109`) and selected performance/style checks are suggestions. Disposal and cancellation-token checks remain build-blocking warnings. `CA2007` await guidance is advisory for libraries only, and the existing Blazor `BL0016` exception is retained for the extension.
+
+With PowerShell 7 or later, install the pinned analyzer and run the same check used by [CI](.github/workflows/code-analysis.yml):
+
+```powershell
+Install-Module PSScriptAnalyzer -RequiredVersion 1.24.0 -Scope CurrentUser
+.\scripts\Test-CodeAnalysis.ps1
+```
+
+[PSScriptAnalyzerSettings.psd1](PSScriptAnalyzerSettings.psd1) uses the same warnings/errors policy as the synchronization application while preserving existing script entry-point contracts. Analysis does not execute the export or protocol-registration scripts, access credentials, or call Google. Formatting verification remains deferred until a baseline is established.
+
+## Browser extension troubleshooting
 
 WebAssembly Hot Reload is disabled in the [extension project](src/ExportGooglePhraseBookExtension/ExportGooglePhraseBookExtension.csproj). Its Manifest V3 background service worker has no DOM, and the Blazor browser-extension DOM proxy incorrectly handles the Hot Reload module's browser-refresh script lookup, logging `Unexpected selector script[src*='aspnetcore-browser-refresh']`.
 
@@ -58,4 +73,4 @@ To register the custom URL protocol, run:
 .\scripts\CustomUrlProtocol\RegisterCustomUrlProtocol.ps1
 ```
 
-After updating from the old layout, move existing local credentials from `src\src\<project>` to `src\<project>` and rerun protocol registration to replace the stored script path. The URL handler still writes to the repository-root `Output` directory. Consumers must update project references, analyzer imports, and script invocations to the new paths.
+After updating from the old layout, move existing local credentials from `src\src\<project>` to `src\<project>` and rerun protocol registration to replace the stored script path. The URL handler still writes to the repository-root `Output` directory. Consumers must update project references and script invocations to the new paths, and replace imports of the removed analyzer targets with their own analyzer policy.
