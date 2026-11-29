@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="credential.json">
+    <Content Include="credential.json" Condition="Exists('$(MSBuildProjectDirectory)\credential.json')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
