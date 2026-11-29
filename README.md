@@ -75,6 +75,8 @@ Export a spreadsheet from the repository root:
 .\scripts\ExportGooglePhrasebook.ps1 -spreadSheetId '<spreadsheet-id>' -outputFilePath '.\Output\GooglePhrasebook.json'
 ```
 
+Pass `-what-if` to [ExportGooglePhrasebook.ps1](scripts/ExportGooglePhrasebook.ps1) to export an already-shared spreadsheet without changing its sharing permissions. The local export and build output are still written. [DeleteSpreadSheet.ps1](scripts/DeleteSpreadSheet.ps1) also accepts `-what-if` and skips deletion.
+
 To register the custom URL protocol, run:
 
 ```powershell
