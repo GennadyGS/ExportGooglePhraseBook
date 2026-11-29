@@ -206,13 +206,13 @@ public partial class BackgroundWorker(IJSRuntime jsRuntime) : BackgroundWorkerBa
 
     private async Task SendMessageAsync(int tabId, string command, object args)
     {
-        await _jsRuntime.InvokeVoidAsync("chrome.tabs.sendMessage", tabId, new { command, args });
+        await _jsRuntime.InvokeVoidAsync("sendTabMessage", tabId, new { command, args });
     }
 
     private async Task<string?> GetTabInputValueAsync(int tabId, string selector)
     {
         return await _jsRuntime.InvokeAsync<string?>(
-            "chrome.tabs.sendMessage", tabId, new { command = "getInputValue", args = new { selector } });
+            "sendTabMessage", tabId, new { command = "getInputValue", args = new { selector } });
     }
 
     private async Task LogInfoAsync(string message)

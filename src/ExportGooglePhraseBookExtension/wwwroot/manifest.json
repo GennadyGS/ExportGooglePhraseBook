@@ -4,6 +4,7 @@
   "description": "Browser extension for exporting Google Phrasebook",
   "version": "0.1",
   "permissions": [ "tabs", "activeTab", "scripting", "storage" ],
+  "host_permissions": [ "https://translate.google.com/*", "https://docs.google.com/*" ],
   "background": {
     "service_worker": "content/BackgroundWorker.js",
     "type": "module"

@@ -44,6 +44,14 @@ dotnet build .\src\ExportGooglePhraseBookExtension\ExportGooglePhraseBookExtensi
 
 Reload the unpacked extension from the matching `browserextension` output directory in your browser's extension management page and clear the previously recorded errors. Debug builds remain available, but applying code changes requires rebuilding and reloading the extension.
 
+If a tab has no content-script listener (for example, an already-open tab after an extension reload or a page-load timing race), tab messaging now injects the content script and retries once. Injection requires host access to `translate.google.com` and `docs.google.com`; allow that access when loading the updated extension. Repeated injection does not register duplicate listeners. Other messaging errors, injection failures, and failed retries remain visible instead of being suppressed.
+
+Run the browser messaging tests without launching a browser or contacting Google:
+
+```powershell
+node --test .\tests\browser-extension-messaging.test.cjs
+```
+
 ## Configuration
 
 1. Generate `credential.json` (service account key) and put it in [src/ExportGooglePhraseBookFromSpreadSheet](src/ExportGooglePhraseBookFromSpreadSheet):

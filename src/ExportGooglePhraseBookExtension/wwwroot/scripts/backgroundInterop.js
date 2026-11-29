@@ -1,3 +1,20 @@
+window.sendTabMessage = async function (tabId, message) {
+    try {
+        return await chrome.tabs.sendMessage(tabId, message);
+    } catch (error) {
+        if (!error?.message?.includes("Could not establish connection. Receiving end does not exist.")) {
+            throw error;
+        }
+
+        console.warn(`Content script missing in tab ${tabId}; injecting it before retrying.`);
+        await chrome.scripting.executeScript({
+            target: { tabId },
+            files: ["scripts/extensionInterop.js"]
+        });
+        return await chrome.tabs.sendMessage(tabId, message);
+    }
+};
+
 window.waitForTabToLoad = async function (tabId) {
     function tabStatus(tabId) {
         return new Promise((resolve) => {
